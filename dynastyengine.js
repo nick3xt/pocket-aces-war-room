@@ -148,35 +148,36 @@
     scheduleNavInject();
   }
 
+  function doNavInject(menu) {
+    if (menu.querySelector('[data-de-nav]')) return;
+    const sep = document.createElement('div');
+    sep.style.cssText = 'padding:8px 14px 4px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#3a4555;';
+    sep.textContent = '🧬 Dynasty Engine';
+    const btn = document.createElement('button');
+    btn.dataset.deNav = '1';
+    btn.className = 'navitem';
+    btn.textContent = 'Dynasty Intelligence';
+    btn.onclick = (e) => { e.stopPropagation(); activateDynasty(); };
+    menu.appendChild(sep);
+    menu.appendChild(btn);
+    menu.addEventListener('click', e => {
+      const item = e.target.closest('.navitem');
+      if (item && !item.dataset.deNav) hideDynasty();
+    });
+  }
+
   function scheduleNavInject(attempt) {
     attempt = attempt || 0;
-    if (attempt > 20) return; // give up after 10s
+    if (attempt > 40) return;
     setTimeout(() => {
       const menu = document.getElementById('navmenu');
-      if (!menu) { scheduleNavInject(attempt + 1); return; }
-      if (menu.querySelector('[data-de-nav]')) return; // already injected
-
-      // Separator
-      const sep = document.createElement('div');
-      sep.style.cssText = 'padding:8px 14px 4px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#3a4555;';
-      sep.textContent = '🧬 Dynasty Engine';
-
-      // Nav item
-      const btn = document.createElement('button');
-      btn.dataset.deNav = '1';
-      btn.className = 'navitem';
-      btn.textContent = 'Dynasty Intelligence';
-      btn.onclick = (e) => { e.stopPropagation(); activateDynasty(); };
-
-      menu.appendChild(sep);
-      menu.appendChild(btn);
-
-      // Hide dynasty section when other nav items clicked
-      menu.addEventListener('click', e => {
-        const item = e.target.closest('.navitem');
-        if (item && !item.dataset.deNav) hideDynasty();
+      if (!menu || menu.children.length < 3) { scheduleNavInject(attempt + 1); return; }
+      doNavInject(menu);
+      const obs = new MutationObserver(() => {
+        if (!menu.querySelector('[data-de-nav]')) doNavInject(menu);
       });
-    }, attempt === 0 ? 600 : 500);
+      obs.observe(menu, { childList: true });
+    }, attempt === 0 ? 800 : 400);
   }
 
   function activateDynasty() {
